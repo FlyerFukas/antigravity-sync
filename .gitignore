@@ -1,0 +1,19 @@
+# agsync runtime & local state
+.agsync/
+agsync.json
+agsync-hub.json
+.agsync-hub-lock.json
+*.agsync-tmp
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
