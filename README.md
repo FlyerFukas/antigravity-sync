@@ -1,107 +1,78 @@
-# Antigravity Sync (`agsync`)
+# Antigravity Sync
 
-[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/downloads/)
-[![Zero Dependencies](https://img.shields.io/badge/dependencies-zero%20(stdlib%20only)-brightgreen.svg)](#)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg)](#)
+<p align="center">
+  <img src=".github/kapak.png" alt="Diagram: two computers exchange chats, projects and settings through one shared folder" width="100%">
+</p>
 
-**End-to-end bidirectional synchronization tool for Google Antigravity IDE / Agent accounts.**  
-Seamlessly sync conversations, artifacts (`brain/`), skills, MCP configs, extensions, code projects (`scratch/`), editor settings, and hidden dotfiles (`.env`, `.git`, etc.) across multiple accounts or machines — using **only the Python standard library**.
+<p align="center"><b>Keep two Google Antigravity accounts or computers in step: chats, projects, skills and settings, in both directions.</b></p>
 
-> **Türkçe Özet:** İki farklı Antigravity hesabı veya bilgisayarı arasında tüm konuşmaları, kod projelerini, skill'leri, eklentileri, ayarları ve gizli dosyaları (`.env`, `.git` vb.) **çift yönlü (birbirini tamamlayacak şekilde)** eşleyen, ek kurulum gerektirmeyen Python aracı.
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0b2545" alt="license: MIT"></a>
+  <a href="agsync.py"><img src="https://img.shields.io/badge/Python-3.9%2B-3776AB" alt="Python: 3.9%2B"></a>
+  <a href="agsync.py"><img src="https://img.shields.io/badge/dependencies-none-2e7d32" alt="dependencies: none"></a>
+</p>
 
----
+<p align="center">
+  <a href="#quick-start">Quick start</a> · <a href="#what-gets-synced">What gets synced</a> · <a href="#before-you-sync">Before you sync</a> · <a href="README.tr.md">Türkçe</a>
+</p>
 
-## How It Works / Nasıl Çalışır
 
-```text
-  [ Account 1 / PC 1 ]  ⇄  [ Shared Hub Folder ]  ⇄  [ Account 2 / PC 2 ]
-                           (OneDrive / Google Drive
-                            Dropbox / USB / Network /
-                            C:\Users\Public)
-```
+If you use Antigravity with two accounts, or on a laptop and a desktop, each one has its own chats and settings. This script merges them through a folder both can reach, such as OneDrive, Google Drive, Dropbox or a USB stick.
 
-`agsync.py` performs **3-way bidirectional synchronization** using per-machine local state tracking:
+## Quick start
 
-- **Mutual completion:** Files added or updated on Account 1 flow to Account 2, and files from Account 2 flow back to Account 1.
-- **SQLite WAL-safe snapshots:** Active conversation databases (`conversations/*.db`) are copied safely via Python's `sqlite3.Connection.backup()` API so uncommitted WAL data is never lost or corrupted.
-- **Row-level SQLite merging:** `conversation_summaries.db` (including FTS5 search index) and `state.vscdb` are **merged row-by-row** instead of overwritten — conversations from both accounts appear together.
-- **Safe app lifecycle handling:** Detects if Antigravity is running before writing local files, gracefully closes it, syncs, and relaunches it automatically.
-- **30-day Trash safety net:** Overwritten or deleted files are never permanently destroyed; they are moved to `%LOCALAPPDATA%/agsync/trash/<timestamp>/`.
-- **Self-propagating hub:** Running `agsync.py` copies itself and `Esle.bat` into your Hub folder so you can immediately run it on your second account/machine.
+On the first computer:
 
----
-
-## What Gets Synced / Neler Eşlenir?
-
-| Profile | Path | Contents |
-|---|---|---|
-| `gemini` | `~/.gemini` | Conversations (`conversations/*.db`), `brain/` artifacts & transcripts, `knowledge/`, `scratch/` projects, `skills/`, `GEMINI.md`, `settings.json`, `projects.json`, plugins, `.env`, `.git` |
-| `agents` | `~/.agents` | Installed agent skills (`SKILL.md` collections) |
-| `antigravity-home` | `~/.antigravity` | Installed extensions & `argv.json` |
-| `antigravity-ide-home` | `~/.antigravity-ide` | IDE extensions & `argv.json` |
-| `app-antigravity-user` | `%APPDATA%/Antigravity/User` | Editor settings, keybindings, snippets, `globalStorage/state.vscdb`, `workspaceStorage` |
-| `app-antigravity-ide-user` | `%APPDATA%/Antigravity IDE/User` | IDE user settings & storage |
-| `app-gemini` | `%APPDATA%/gemini` | Gemini app configuration |
-
-> **Automatically excluded to prevent corruption:** Machine-specific runtime caches (`cache/`, `daemon/`, `presence/`, `crashes/`, `installation_id`, `*.db-wal`, `*.db-shm`) and build artifacts (`node_modules`, `.venv`, `__pycache__` — optional via `--derleme`).  
-> **Identity files (`oauth_creds.json`, `google_accounts.json`):** Prompted during first setup. Choose **No (`--kimlik-yok`)** to keep two separate Google logins while merging all code & conversations, or **Yes (`--kimlik`)** to mirror the same login too.
-
----
-
-## Quick Start / Hızlı Başlangıç
-
-### 1. Clone the repository
 ```bash
 git clone https://github.com/FlyerFukas/antigravity-sync.git
 cd antigravity-sync
+python agsync.py --deneme      # preview: shows what would change, touches nothing
+python agsync.py               # pick the shared folder, then sync
 ```
 
-### 2. Run on Account 1
-- **Windows:** Double-click `Esle.bat` (or run `python agsync.py`)
-- **macOS / Linux:**
-  ```bash
-  python3 agsync.py
-  ```
-- Follow the 2-step setup wizard to pick your shared Hub folder (OneDrive, Google Drive, Dropbox, USB, network share, or `C:\Users\Public`).
+On Windows you can double-click `Esle.bat` instead.
 
-### 3. Run on Account 2
-Open the shared `AntigravitySync` hub folder on your second account/machine and double-click `Esle.bat` (or run `python agsync.py`). Both accounts are now merged bidirectionally!
+On the second computer, open the `AntigravitySync` folder inside your shared folder and run `python agsync.py` there. The script copies itself into it.
 
----
+## What gets synced
 
-## CLI Options / Komut Satırı Seçenekleri
-
-| Flag | Description |
+| From | What |
 |---|---|
-| `-n`, `--deneme` | Dry-run mode: preview all actions without modifying any files |
-| `--kurulum` | Re-run the interactive setup wizard (change hub or options) |
-| `--hub <PATH>` | Specify the shared hub folder path directly |
-| `--kimlik` | Include account auth/token files (`oauth_creds.json`, `google_accounts.json`) |
-| `--kimlik-yok` | Keep each account's own Google login separate (recommended for 2 distinct accounts) |
-| `--derleme` | Also sync `node_modules`, `.venv`, and `__pycache__` |
-| `-y`, `--evet` | Non-interactive mode (accept defaults automatically) |
-| `--izle <SEC>` | Watch mode: sync periodically every `<SEC>` seconds |
-| `-p`, `--profil <NAME>` | Sync only specific profile(s), e.g. `-p gemini -p agents` |
-| `--version` | Show version number |
+| `~/.gemini` | Conversations, artifacts, knowledge, scratch projects, skills, settings |
+| `~/.agents` | Installed agent skills |
+| `~/.antigravity`, `~/.antigravity-ide` | Extensions |
+| App data folders | Editor settings, keybindings, snippets |
 
-### Examples
-```powershell
-# Preview changes without modifying anything
-python agsync.py --deneme
+Caches and build folders such as `node_modules` are skipped.
 
-# Sync two separate Google accounts (keep logins independent, sync all code & chats)
-python agsync.py --kimlik-yok
+## How it avoids losing work
 
-# Auto-sync every 5 minutes in the background
-python agsync.py --izle 300
-```
+- Conversation lists from both sides are merged row by row, so neither replaces the other.
+- Open databases are copied with SQLite's own backup call.
+- If Antigravity is running, the script closes it before writing and opens it again afterwards.
+- A file that is replaced or deleted goes to a trash folder and stays there for 30 days.
 
----
+## Before you sync
 
-## Requirements
-- **Python 3.9+** (standard library only — `pip install` not needed)
-- Windows, macOS, or Linux
+Project files can contain secrets: `.env` and `.git` are copied too. Use a shared folder that only you can open. Login files (`oauth_creds.json`, `google_accounts.json`) are copied only if you say yes; `--kimlik-yok` keeps the two logins apart.
 
-## License
-MIT License — see [LICENSE](LICENSE) for details.
+This is an independent tool and is not made by Google. Back up before the first run.
+
+## Options
+
+| Flag | What it does |
+|---|---|
+| `-n`, `--deneme` | Preview only |
+| `--hub PATH` | Set the shared folder |
+| `--kimlik`, `--kimlik-yok` | Copy the login files, or leave them out |
+| `--izle 300` | Sync again every 300 seconds |
+| `-p gemini` | Sync one profile only |
+| `--derleme` | Include `node_modules` and `.venv` |
+| `-y`, `--evet` | Accept the suggested answers |
+| `--kurulum` | Run the setup again |
+
+The messages on screen are in Turkish.
+
+## Licence
+
+[MIT](LICENSE)
