@@ -1,7 +1,7 @@
 # Antigravity Sync
 
 <p align="center">
-  <img src=".github/kapak.png" alt="Diagram: two computers exchange chats, projects and settings through one shared folder" width="100%">
+  <img src=".github/kapak.gif" alt="Files moving from one computer to another through a shared folder" width="100%">
 </p>
 
 <p align="center"><b>Keep two Google Antigravity accounts or computers in step: chats, projects, skills and settings, in both directions.</b></p>
