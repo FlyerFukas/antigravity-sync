@@ -1,5 +1,9 @@
 # Antigravity Sync
 
+<p align="center">
+  <img src=".github/kapak.gif" alt="Dosyalar ortak bir klasör üzerinden bir bilgisayardan ötekine geçiyor" width="100%">
+</p>
+
 [English](README.md)
 
 **İki Google Antigravity hesabını ya da bilgisayarını çift yönlü eşler: konuşmalar, projeler, skill'ler ve ayarlar.**
